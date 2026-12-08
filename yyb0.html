@@ -1,0 +1,665 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>滢 · 秘境之灵 | 音乐粒子版</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            background-color: #fefefe;
+            font-family: 'Source Han Serif', 'Noto Serif SC', 'Times New Roman', '宋体', serif;
+            overflow-x: hidden;
+        }
+
+        .nav a, .english-quote, .english-quote-home, .costume-name, .subtitle {
+            font-family: 'Playfair Display', 'Cormorant Garamond', 'Times New Roman', serif;
+            font-weight: 500;
+        }
+
+        .top-bar, .nav a, .costume-card, .gallery-item, .split-layout, .image-area, .text-area {
+            border-radius: 0px;
+        }
+
+        .top-bar {
+            background: linear-gradient(135deg, #0C6B7E, #1B8FAC, #24B6D9, #A1E8F0);
+            width: 100%;
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            padding: 14px 40px;
+            min-height: 56px;
+        }
+
+        .nav { display: flex; gap: 32px; }
+        .nav a {
+            color: white;
+            text-decoration: none;
+            font-size: 1rem;
+            letter-spacing: 1.5px;
+            cursor: pointer;
+            border-bottom: 1px solid transparent;
+            padding-bottom: 4px;
+            transition: opacity 0.2s;
+        }
+        .nav a:hover { opacity: 0.7; border-bottom: 1px solid rgba(255,255,255,0.8); }
+
+        .main-content { background: white; width: 100%; padding: 40px 5% 80px; }
+        .panels-container { position: relative; width: 100%; overflow: hidden; }
+        .panels-wrapper { display: flex; transition: transform 0.4s cubic-bezier(0.2, 0.9, 0.4, 1.1); }
+        .content-panel { flex: 0 0 100%; width: 100%; padding: 0; }
+
+        .home-layout {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 32px;
+            width: 100%;
+        }
+        .carousel-container {
+            position: relative;
+            width: 100%;
+            max-width: 1100px;
+            margin: 0 auto;
+            overflow: hidden;
+            background: #D9E6EC;
+        }
+        .carousel-slides { display: flex; transition: transform 0.5s ease-in-out; }
+        .carousel-slide { flex: 0 0 100%; width: 100%; }
+        .carousel-slide img { width: 100%; display: block; object-fit: contain; max-height: 70vh; background: #D9E6EC; }
+        .carousel-prev, .carousel-next {
+            position: absolute; top: 50%; transform: translateY(-50%);
+            width: 36px; height: 36px; background: rgba(0,0,0,0.2); color: rgba(255,255,255,0.6);
+            font-size: 24px; text-align: center; line-height: 34px; cursor: pointer;
+            z-index: 10; backdrop-filter: blur(2px);
+        }
+        .carousel-prev:hover, .carousel-next:hover { background: rgba(0,0,0,0.4); color: white; }
+        .carousel-prev { left: 12px; }
+        .carousel-next { right: 12px; }
+
+        .home-text { text-align: center; max-width: 700px; margin: 0 auto; padding: 8px 20px; }
+        .english-quote-home { font-size: 1.6rem; letter-spacing: 1px; color: #186F82; margin-bottom: 18px; line-height: 1.3; }
+        .chinese-quote-home { font-size: 1rem; line-height: 1.7; color: #2A3E45; }
+        hr { width: 40px; margin: 18px auto; border: none; border-top: 1px solid #BCD9E0; }
+
+        .split-layout { display: flex; gap: 0; align-items: stretch; background: white; min-height: 460px; }
+        .image-area { flex: 0 0 66.666%; background: #eef3f5; display: flex; align-items: center; justify-content: center; min-height: 300px; }
+        .world-image { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .image-placeholder { width: 100%; background: #D9E6EC; display: flex; align-items: center; justify-content: center; aspect-ratio: 2 / 1; overflow: hidden; }
+        .text-area { flex: 0 0 33.333%; background: white; padding: 28px 32px; display: flex; flex-direction: column; justify-content: center; border-left: 1px solid #E2ECF0; text-align: center; }
+        .english-quote { font-size: 1.35rem; color: #186F82; margin-bottom: 16px; }
+        .chinese-quote { font-size: 0.96rem; line-height: 1.6; color: #2A3E45; }
+        .free-text { text-align: left; width: 100%; }
+        .free-text p { margin-bottom: 0.8em; font-size: 0.95rem; line-height: 1.55; }
+        .subtitle { font-weight: 600; margin: 1.2em 0 0.2em; color: #18626E; font-size: 1.05rem; }
+
+        .gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 28px; margin-top: 24px; }
+        .costume-card { background: #FBFDFE; border: 1px solid #E0EFF2; padding: 20px 16px; text-align: center; cursor: pointer; }
+        .costume-img { width: 100%; aspect-ratio: 3 / 4; background: #E1EEF1; display: flex; align-items: center; justify-content: center; overflow: hidden; margin-bottom: 16px; }
+        .costume-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .costume-name { font-size: 1rem; letter-spacing: 1px; color: #1A5F6E; }
+
+        .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 24px; margin-top: 20px; }
+        .gallery-item { background: #F5FAFC; border: 1px solid #DFEDF0; aspect-ratio: 4 / 3; display: flex; align-items: center; justify-content: center; overflow: hidden; cursor: pointer; }
+        .gallery-item img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.2s; }
+        .gallery-item img:hover { transform: scale(1.02); }
+
+        .lightbox {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85); display: flex; align-items: center; justify-content: center;
+            z-index: 1100; visibility: hidden; opacity: 0; transition: visibility 0.2s, opacity 0.2s;
+        }
+        .lightbox.active { visibility: visible; opacity: 1; }
+        .lightbox img { max-width: 90%; max-height: 90%; object-fit: contain; box-shadow: 0 0 20px rgba(0,0,0,0.5); }
+        .lightbox-close { position: absolute; top: 20px; right: 40px; color: white; font-size: 48px; cursor: pointer; font-family: monospace; }
+
+        /* 角落小人和底部小人样式 - 气泡白底 + 标题颜色 (保持不变) */
+        .corner-qq {
+            position: fixed; bottom: 20px; right: 20px;
+            width: 180px; height: 180px; z-index: 1000; cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+        .corner-qq img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 4px 12px rgba(0,0,0,0.1)); pointer-events: none; }
+        .corner-qq:hover { transform: scale(1.05); }
+
+        .corner-bubble {
+            position: fixed; bottom: 190px; right: 190px;
+            background: white; backdrop-filter: blur(4px);
+            padding: 8px 16px; border-radius: 32px;
+            font-family: 'Playfair Display', 'Times New Roman', serif;
+            font-size: 0.8rem; font-weight: 500;
+            color: #186F82;
+            max-width: 200px; text-align: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            border: 1px solid #BCD9E0;
+            z-index: 1000; pointer-events: none;
+            transition: opacity 0.2s;
+        }
+
+        .bottom-qq {
+            position: fixed; bottom: -120px; left: 20px;
+            width: 160px; height: 160px; z-index: 1000; cursor: pointer;
+            transition: bottom 0.5s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+            filter: drop-shadow(0 4px 10px rgba(0,0,0,0.1));
+        }
+        .bottom-qq img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+        .bottom-qq.show { bottom: 20px; }
+
+        .bottom-qq-bubble {
+            position: fixed; bottom: 190px; left: 190px;
+            background: white; backdrop-filter: blur(4px);
+            padding: 8px 16px; border-radius: 32px;
+            font-family: 'Playfair Display', 'Times New Roman', serif;
+            font-size: 0.8rem; font-weight: 500;
+            color: #186F82;
+            max-width: 200px; text-align: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            border: 1px solid #BCD9E0;
+            z-index: 1000; pointer-events: none;
+            transition: opacity 0.2s;
+            white-space: normal;
+        }
+
+        /* ========= 音频播放器样式 - 位于右下角角落小人正下方 ========= */
+        .music-player {
+            position: fixed;
+            bottom: 6px;      /* 小人底部20px + 高度180px + 间隙20px */
+            right: 30px;        /* 和小人右侧对齐 */
+            width: 150px;       /* 固定宽度，使按钮组在小人宽度范围内居中 */
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            background: transparent;
+            padding: 8px 0;
+            z-index: 1010;
+            pointer-events: auto;
+        }
+        /* 圆形按钮：透明背景，边框 #8FD3ED */
+        .music-btn {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: transparent;
+            border: 1.5px solid #8FD3ED;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            cursor: pointer;
+            color: #8FD3ED;
+            transition: all 0.2s ease;
+            backdrop-filter: blur(2px);
+        }
+        .music-btn:hover {
+            background: rgba(143, 211, 237, 0.2);
+            transform: scale(1.05);
+        }
+        /* 响应式：移动端微调 */
+        @media (max-width: 600px) {
+            .music-btn {
+                width: 30px;
+                height: 30px;
+                font-size: 15px;
+            }
+            .music-player {
+                bottom: 210px;
+                width: 130px;
+                gap: 8px;
+            }
+        }
+
+        /* 鼠标拖尾粒子画布 */
+        #particleCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 999;
+        }
+        
+        /* 确保其他元素不受影响 */
+        @media (max-width: 850px) {
+            .split-layout { flex-direction: column; }
+            .image-area, .text-area { flex: auto; width: 100%; }
+            .top-bar { padding: 10px 20px; justify-content: center; }
+            .nav { gap: 24px; flex-wrap: wrap; justify-content: center; }
+        }
+        @media (max-width: 550px) {
+            .nav { gap: 14px; }
+            .english-quote-home { font-size: 1.3rem; }
+            .music-btn { width: 28px; height: 28px; font-size: 14px; }
+            .music-player { bottom: 200px; width: 120px; gap: 6px; }
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600&family=Cormorant+Garamond:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<div class="top-bar">
+    <div class="nav">
+        <a data-panel="profile">角色</a>
+        <a data-panel="world">世界观</a>
+        <a data-panel="costume">服设</a>
+        <a data-panel="gallery">画廊</a>
+    </div>
+</div>
+
+<main class="main-content">
+    <div class="panels-container">
+        <div class="panels-wrapper" id="panelsWrapper">
+            <div class="content-panel" data-panel-id="profile">
+                <div class="home-layout">
+                    <div class="carousel-container" id="homeCarousel">
+                        <div class="carousel-slides" id="carouselSlides">
+                            <div class="carousel-slide"><img src="occt.png" alt="滢"></div>
+                            <div class="carousel-slide"><img src="hc01.jpg" alt="湖岸"></div>
+                            <div class="carousel-slide"><img src="fc01.jpg" alt="秘境"></div>
+                        </div>
+                        <div class="carousel-prev">‹</div>
+                        <div class="carousel-next">›</div>
+                    </div>
+                    <div class="home-text">
+                        <div class="english-quote-home">Where the lake remembers every echo<br>and mist becomes a dress.</div>
+                        <div class="chinese-quote-home">她的名字叫滢。<br>水蓝色的发，琉璃蝶饰，<br>眸底藏着静水湖的光。</div>
+                        <hr>
+                        <div class="chinese-quote-home">活泼 · 温柔 · 古灵精怪<br>秘境森林的精灵，<br>与异型虫共生，<br>守护着苔原之镜。</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="content-panel" data-panel-id="world">
+                <div class="split-layout">
+                    <div class="image-area"><div class="image-placeholder"><img class="world-image" src="mj01.jpg" alt="秘境森林"></div></div>
+                    <div class="text-area free-text">
+                        <div class="english-quote">Mist and memory, a wound from the stars.</div>
+                        <div class="subtitle">秘境森林</div><p>北欧亚寒带针叶林与苔原混合，静水湖藏在巨型苔藓之后，外人会被迷雾困入幻境。</p>
+                        <div class="subtitle">静水湖</div><p>陨星坠落的痕迹，夜晚湖水散发幽蓝荧光。强大魔力的源泉，也是危险的摇篮。</p>
+                        <div class="subtitle">异型虫</div><p>苔藓孢子的异变之物，稀有且能幻化成精灵姿态。翅翼如碎裂宝石。</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="content-panel" data-panel-id="costume">
+                <div style="margin-bottom: 28px; text-align: center;">
+                    <div class="english-quote" style="font-size: 1.4rem;">Garb of the Sylvan</div>
+                    <div class="chinese-quote" style="font-size: 0.9rem;">秘境衣装 · 手作与星光</div>
+                </div>
+                <div class="gallery-grid">
+                    <div class="costume-card" data-img="fs01.jpg"><div class="costume-img"><img src="fs01.jpg" alt="魔女之旅"></div><div class="costume-name">魔女之旅</div></div>
+                    <div class="costume-card" data-img="fs04.jpg"><div class="costume-img"><img src="fs04.jpg" alt="蝶恋"></div><div class="costume-name">蝶恋</div></div>
+                    <div class="costume-card" data-img="fs03.jpg"><div class="costume-img"><img src="fs03.jpg" alt="未眠"></div><div class="costume-name">未眠</div></div>
+                    <div class="costume-card" data-img="fs05.jpg"><div class="costume-img"><img src="fs05.jpg" alt="青提柠檬茶"></div><div class="costume-name">青提柠檬茶</div></div>
+                    <div class="costume-card" data-img="fs02.jpg"><div class="costume-img"><img src="fs02.jpg" alt="无尽夏"></div><div class="costume-name">无尽夏</div></div>
+                    <div class="costume-card" data-img="fs06.jpg"><div class="costume-img"><img src="fs06.jpg" alt="睡衣"></div><div class="costume-name">睡衣</div></div>
+                </div>
+            </div>
+
+            <div class="content-panel" data-panel-id="gallery">
+                <div style="margin-bottom: 24px; text-align: center;">
+                    <div class="english-quote" style="font-size: 1.4rem;">Sceneries & Silhouettes</div>
+                    <div class="chinese-quote">滢的瞬间 · 秘境留影</div>
+                </div>
+                <div class="gallery">
+                    <div class="gallery-item" data-img="hc01.jpg"><img src="hc01.jpg" alt="湖岸"></div>
+                    <div class="gallery-item" data-img="lh01.png"><img src="lh01.png" alt="林间"></div>
+                    <div class="gallery-item" data-img="sc01.png"><img src="sc01.png" alt="星尘"></div>
+                    <div class="gallery-item" data-img="src01.png"><img src="src01.png" alt="秘境"></div>
+                    <div class="gallery-item" data-img="zhy01.jpg"><img src="zhy01.jpg" alt="蝶舞"></div>
+                    <div class="gallery-item" data-img="bsc01.jpg"><img src="bsc01.jpg" alt="冰霜"></div>
+                </div>
+                <div style="margin-top: 32px; text-align: right; border-top: 1px solid #E9F0F3; padding-top: 18px; font-size: 0.7rem; color: #60858F;">
+                    <span class="english-quote" style="font-size: 0.7rem;">点击图片放大</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<div id="lightbox" class="lightbox"><div class="lightbox-close">&times;</div><img id="lightbox-img" src="" alt=""></div>
+
+<div class="corner-qq" id="cornerQQ"><img src="qqr02.png" alt="小滢角落"></div>
+<div id="cornerBubble" class="corner-bubble" style="opacity:0; visibility: hidden;"></div>
+
+<div class="bottom-qq" id="bottomQQ"><img src="qqr01.png" alt="待机滢"></div>
+<div id="bottomBubble" class="bottom-qq-bubble" style="opacity:0; visibility: hidden;"></div>
+
+<!-- 音频播放器控件 (现在在右下角角落小人正下方) -->
+<div class="music-player" id="musicPlayer">
+    <div class="music-btn" id="prevBtn" title="上一首">⏮</div>
+    <div class="music-btn" id="playPauseBtn" title="播放/暂停">▶</div>
+    <div class="music-btn" id="nextBtn" title="下一首">⏭</div>
+</div>
+
+<canvas id="particleCanvas"></canvas>
+
+<script>
+    (function(){
+        // ================= 原有功能 (轮播、面板、lightbox、QQ人) 完整保留 =================
+        // 轮播图
+        const slidesContainer = document.getElementById('carouselSlides');
+        const prevBtnCarousel = document.querySelector('.carousel-prev');
+        const nextBtnCarousel = document.querySelector('.carousel-next');
+        let slides = document.querySelectorAll('.carousel-slide');
+        let currentSlide = 0, slideCount = slides.length, autoInterval = null;
+        const AUTO_INTERVAL_MS = 15000;
+        function updateCarousel() { if(slidesContainer) slidesContainer.style.transform = `translateX(-${currentSlide * 100}%)`; }
+        function nextSlide() { if(slideCount){ currentSlide = (currentSlide+1)%slideCount; updateCarousel(); resetAutoTimer(); } }
+        function prevSlide() { if(slideCount){ currentSlide = (currentSlide-1+slideCount)%slideCount; updateCarousel(); resetAutoTimer(); } }
+        function startAutoTimer() { if(autoInterval) clearInterval(autoInterval); autoInterval = setInterval(nextSlide, AUTO_INTERVAL_MS); }
+        function resetAutoTimer() { if(autoInterval) { clearInterval(autoInterval); startAutoTimer(); } }
+        if(prevBtnCarousel && nextBtnCarousel && slidesContainer && slideCount) {
+            prevBtnCarousel.addEventListener('click', prevSlide);
+            nextBtnCarousel.addEventListener('click', nextSlide);
+            startAutoTimer();
+            const box = document.getElementById('homeCarousel');
+            if(box) {
+                box.addEventListener('mouseenter',()=>{ if(autoInterval) clearInterval(autoInterval); autoInterval=null; });
+                box.addEventListener('mouseleave',()=>{ if(!autoInterval) startAutoTimer(); });
+            }
+        }
+
+        // 面板切换
+        const panels = document.querySelectorAll('.content-panel');
+        const wrapperDiv = document.getElementById('panelsWrapper');
+        const navLinks = document.querySelectorAll('.nav a');
+        let currentIdx = 0;
+        function updatePanel(idx){ if(idx<0) idx=0; if(idx>=panels.length) idx=panels.length-1; currentIdx=idx; wrapperDiv.style.transform=`translateX(-${currentIdx*100}%)`; }
+        navLinks.forEach(link=>{
+            link.addEventListener('click',(e)=>{
+                e.preventDefault();
+                const t=link.getAttribute('data-panel');
+                if(t==='profile') updatePanel(0);
+                else if(t==='world') updatePanel(1);
+                else if(t==='costume') updatePanel(2);
+                else if(t==='gallery') updatePanel(3);
+            });
+        });
+        window.addEventListener('keydown',(e)=>{ if(e.key==='ArrowLeft' && currentIdx>0) updatePanel(currentIdx-1); if(e.key==='ArrowRight' && currentIdx<panels.length-1) updatePanel(currentIdx+1); });
+
+        // Lightbox
+        const lb=document.getElementById('lightbox'), lbImg=document.getElementById('lightbox-img');
+        const closeLb=()=>{ lb.classList.remove('active'); setTimeout(()=>{ lbImg.src=''; },300); };
+        document.querySelectorAll('.costume-card, .gallery-item').forEach(el=>{
+            el.addEventListener('click',()=>{ const img=el.querySelector('img'); if(img&&img.src){ lbImg.src=img.src; lb.classList.add('active'); } });
+        });
+        document.querySelector('.lightbox-close')?.addEventListener('click',closeLb);
+        lb.addEventListener('click',(e)=>{ if(e.target===lb) closeLb(); });
+
+        // QQ人逻辑（完整保留）
+        const cornerQQ = document.getElementById('cornerQQ');
+        const cornerBubbleDiv = document.getElementById('cornerBubble');
+        const bottomQQ = document.getElementById('bottomQQ');
+        const bottomBubbleDiv = document.getElementById('bottomBubble');
+
+        const cornerMessages = ["你来啦～ ","理理我嘛","一起逛逛秘境吧！","一起来听歌吧～","小滢在陪你哦","嘿嘿","辛苦啦，摸鱼一下～","要抱抱嘛？","你今天很好看！"];
+        const bottomMessages = ["理理我嘛～ 人家好无聊","看我看我","我在这里蹲了好久哦","可以摸摸头吗？就一下","我想和你说说话","嘿嘿","你难道不想我吗","想要摸摸头"];
+
+        let cornerTimeout = null;
+        let bubbleHideTimer = null;
+        let bottomBubbleTimer = null;
+        let isBottomVisible = false;
+        let clickCountSinceRise = 0;
+        let autoRetractTimer = null;
+        let idleTimer = null;
+        const IDLE_WAIT_MS = 30 * 1000;
+
+        function showCornerBubble() {
+            if(!cornerBubbleDiv) return;
+            const msg = cornerMessages[Math.floor(Math.random() * cornerMessages.length)];
+            cornerBubbleDiv.innerText = msg;
+            cornerBubbleDiv.style.opacity = '1';
+            cornerBubbleDiv.style.visibility = 'visible';
+            if(cornerTimeout) clearTimeout(cornerTimeout);
+            cornerTimeout = setTimeout(()=>{
+                cornerBubbleDiv.style.opacity = '0';
+                cornerBubbleDiv.style.visibility = 'hidden';
+            }, 3000);
+        }
+
+        function showBottomBubble() {
+            if(!bottomBubbleDiv) return;
+            const msg = bottomMessages[Math.floor(Math.random() * bottomMessages.length)];
+            bottomBubbleDiv.innerText = msg;
+            bottomBubbleDiv.style.opacity = '1';
+            bottomBubbleDiv.style.visibility = 'visible';
+            if(bottomBubbleTimer) clearTimeout(bottomBubbleTimer);
+            bottomBubbleTimer = setTimeout(()=>{
+                if(bottomBubbleDiv){
+                    bottomBubbleDiv.style.opacity = '0';
+                    bottomBubbleDiv.style.visibility = 'hidden';
+                }
+            }, 4000);
+        }
+
+        function scheduleAutoRetract() {
+            if (autoRetractTimer) clearTimeout(autoRetractTimer);
+            autoRetractTimer = setTimeout(() => {
+                if (bottomQQ && isBottomVisible) {
+                    bottomQQ.classList.remove('show');
+                    isBottomVisible = false;
+                    if (bottomBubbleDiv) {
+                        bottomBubbleDiv.style.opacity = '0';
+                        bottomBubbleDiv.style.visibility = 'hidden';
+                        if (bottomBubbleTimer) clearTimeout(bottomBubbleTimer);
+                    }
+                    clickCountSinceRise = 0;
+                }
+                autoRetractTimer = null;
+            }, 30000);
+        }
+
+        function riseBottomAndSpeak() {
+            if (!bottomQQ) return;
+            if (autoRetractTimer) clearTimeout(autoRetractTimer);
+            clickCountSinceRise = 0;
+            if (!isBottomVisible) {
+                bottomQQ.classList.add('show');
+                isBottomVisible = true;
+                showBottomBubble();
+            } else {
+                showBottomBubble();
+            }
+            scheduleAutoRetract();
+        }
+
+        function onBottomClick() {
+            if (!isBottomVisible) {
+                riseBottomAndSpeak();
+            } else {
+                showBottomBubble();
+                clickCountSinceRise++;
+                if (autoRetractTimer) clearTimeout(autoRetractTimer);
+                if (clickCountSinceRise >= 2) {
+                    if (bottomQQ && isBottomVisible) {
+                        bottomQQ.classList.remove('show');
+                        isBottomVisible = false;
+                        if (bottomBubbleDiv) {
+                            bottomBubbleDiv.style.opacity = '0';
+                            bottomBubbleDiv.style.visibility = 'hidden';
+                            if (bottomBubbleTimer) clearTimeout(bottomBubbleTimer);
+                        }
+                        clickCountSinceRise = 0;
+                    }
+                    if (autoRetractTimer) clearTimeout(autoRetractTimer);
+                    autoRetractTimer = null;
+                } else {
+                    scheduleAutoRetract();
+                }
+            }
+            resetIdleTimer();
+        }
+
+        function onCornerClick() {
+            showCornerBubble();
+            resetIdleTimer();
+        }
+
+        function sinkAndResetTimer() {
+            if (idleTimer) clearTimeout(idleTimer);
+            idleTimer = setTimeout(() => {
+                riseBottomAndSpeak();
+            }, IDLE_WAIT_MS);
+        }
+        function resetIdleTimer() {
+            if (idleTimer) clearTimeout(idleTimer);
+            idleTimer = setTimeout(() => {
+                riseBottomAndSpeak();
+            }, IDLE_WAIT_MS);
+        }
+
+        window.addEventListener('mousemove', resetIdleTimer);
+        window.addEventListener('click', resetIdleTimer);
+        window.addEventListener('keydown', resetIdleTimer);
+        window.addEventListener('scroll', resetIdleTimer);
+        sinkAndResetTimer();
+
+        if (bottomQQ) bottomQQ.addEventListener('click', onBottomClick);
+        if (cornerQQ) cornerQQ.addEventListener('click', onCornerClick);
+
+        // ========= 音频播放器逻辑 =========
+        const audioPlaylist = ['yy01.mp3', 'yy02.mp3'];
+        let currentTrack = 0;
+        let audio = new Audio();
+        audio.preload = 'auto';
+        const playPauseBtn = document.getElementById('playPauseBtn');
+        const prevBtnAudio = document.getElementById('prevBtn');
+        const nextBtnAudio = document.getElementById('nextBtn');
+        
+        function loadTrack(index) {
+            if (index < 0) index = audioPlaylist.length - 1;
+            if (index >= audioPlaylist.length) index = 0;
+            currentTrack = index;
+            audio.src = audioPlaylist[currentTrack];
+            audio.load();
+        }
+        
+        function playTrack() {
+            audio.play().catch(e => console.log("播放被阻止，请手动点击页面"));
+            playPauseBtn.innerText = '⏸';
+        }
+        
+        function pauseTrack() {
+            audio.pause();
+            playPauseBtn.innerText = '▶';
+        }
+        
+        function togglePlayPause() {
+            if (audio.paused || audio.ended) {
+                playTrack();
+            } else {
+                pauseTrack();
+            }
+        }
+        
+        function nextTrack() {
+            currentTrack = (currentTrack + 1) % audioPlaylist.length;
+            loadTrack(currentTrack);
+            playTrack();
+        }
+        
+        function prevTrack() {
+            currentTrack = (currentTrack - 1 + audioPlaylist.length) % audioPlaylist.length;
+            loadTrack(currentTrack);
+            playTrack();
+        }
+        
+        audio.addEventListener('ended', () => {
+            nextTrack();
+        });
+        
+        playPauseBtn.addEventListener('click', togglePlayPause);
+        nextBtnAudio.addEventListener('click', nextTrack);
+        prevBtnAudio.addEventListener('click', prevTrack);
+        
+        // 初始加载第一首但不自动播放（避免浏览器限制），等待用户点击播放
+        loadTrack(0);
+        
+        // ========= 鼠标拖尾粒子特效 =========
+        const canvas = document.getElementById('particleCanvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+        
+        class Particle {
+            constructor(x, y) {
+                this.x = x;
+                this.y = y;
+                this.size = 3 + Math.random() * 3;  // 小粒子
+                this.opacity = 0.8 + Math.random() * 0.2;
+                this.life = 1.0;
+                this.decay = 0.025 + Math.random() * 0.02;
+            }
+            update() {
+                this.life -= this.decay;
+                this.size *= 0.98;
+                return this.life > 0;
+            }
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(53, 214, 237, ${this.opacity * this.life})`; // 青蓝色渐变色
+                ctx.fill();
+            }
+        }
+        
+        let lastX = 0, lastY = 0;
+        function addParticle(e) {
+            let x, y;
+            if (e.touches) {
+                x = e.touches[0].clientX;
+                y = e.touches[0].clientY;
+            } else {
+                x = e.clientX;
+                y = e.clientY;
+            }
+            // 前端密集：每次移动生成2~3个粒子，实现密集感
+            const count = Math.floor(Math.random() * 3) + 2;
+            for (let i = 0; i < count; i++) {
+                let offX = (Math.random() - 0.5) * 6;
+                let offY = (Math.random() - 0.5) * 6;
+                particles.push(new Particle(x + offX, y + offY));
+            }
+            // 限制粒子总数，保持性能
+            if (particles.length > 280) particles = particles.slice(-200);
+        }
+        
+        function animateParticles() {
+            if (!ctx) return;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let i = particles.length-1; i >= 0; i--) {
+                const alive = particles[i].update();
+                particles[i].draw();
+                if (!alive) particles.splice(i,1);
+            }
+            requestAnimationFrame(animateParticles);
+        }
+        
+        window.addEventListener('mousemove', (e) => {
+            addParticle(e);
+        });
+        // 触摸屏支持
+        window.addEventListener('touchmove', (e) => {
+            addParticle(e);
+            e.preventDefault();
+        }, { passive: false });
+        
+        animateParticles();
+    })();
+</script>
+</body>
+</html>
